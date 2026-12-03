@@ -1,9 +1,10 @@
-import {key,at,esc,sched,done,streak} from './store.js';
+import {key,at,esc,sched,done,streak,paused} from './store.js';
 import {plural} from './strings.js';
+import {rewardsHtml} from './rewards.js';
 let R=28;export const setRange=n=>{R=n};
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function dayStat(S,k){const d=at(k);let s=0,c=0;for(const h of S.habits){if(h.archived||!sched(h,d))continue;s++;if(done(S,h,k))c++}return[c,s]}
-function best(S,h){let b=0,n=0;const d=at(h.createdAt),e=at(key(new Date()));for(;d<=e;d.setDate(d.getDate()+1)){if(!h.days.includes(d.getDay()))continue;if(done(S,h,key(d))){n++;b=Math.max(b,n)}else if(key(d)!==key(e))n=0}return b}
+function best(S,h){let b=0,n=0;const d=at(h.createdAt),e=at(key(new Date()));for(;d<=e;d.setDate(d.getDate()+1)){if(!h.days.includes(d.getDay())||paused(key(d)))continue;if(done(S,h,key(d))){n++;b=Math.max(b,n)}else if(!S.shields?.[h.id]?.[key(d)]&&key(d)!==key(e))n=0}return b}
 export function cellText(S,k){const[c,s]=dayStat(S,k),d=at(k).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});return s?`${d}: ${c} of ${s} done`:`${d}: nothing scheduled`}
 export function viewProgress(S){
  const hs=S.habits.filter(h=>!h.archived),t=at(key(new Date())),W=R/7,ws=S.weekStart;
@@ -25,4 +26,4 @@ export function viewProgress(S){
  <div class="tiles"><div class="card"><div><div class="big">${cs}</div><div class="cap">Current streak</div></div></div><div class="card"><div><div class="big">${bs}</div><div class="cap">Best streak</div></div></div><div class="card"><div><div class="big">${wn}</div><div class="cap">Done this week</div></div></div></div>
  <h2>Activity</h2><div class="hmw"><span></span><div class="mlab" style="grid-template-columns:repeat(${W},1fr)">${months}</div><div class="wlab">${lab}</div><div class="hmg">${cells}</div></div>
  <div class="leg cap">Less <i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i> More</div>
- <h2>Consistency by habit</h2><ul>${per}</ul>`}
+ <h2>Consistency by habit</h2><ul>${per}</ul>${rewardsHtml(S)}`}
