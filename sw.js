@@ -1,0 +1,6 @@
+const C='telos-v1',A=['/','/css/app.css','/js/main.js','/js/store.js','/js/strings.js','/fonts/inter-latin-wght-normal.woff2','/fonts/newsreader-latin-wght-normal.woff2','/icons/favicon.svg','/manifest.webmanifest'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('/'))))});
+self.addEventListener('push',e=>{const d=e.data?e.data.json():{};e.waitUntil(self.registration.showNotification(d.title||'Telos',{body:d.body||'Time for your habit.',icon:'/icons/icon-192.png',badge:'/icons/favicon-32.png',tag:d.habit,data:{habit:d.habit},actions:[{action:'done',title:'Mark done'}]}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=e.action==='done'?'/?done='+encodeURIComponent(e.notification.data.habit):'/';e.waitUntil(clients.matchAll({type:'window'}).then(w=>{for(const c of w){if(c.navigate)c.navigate(u);return c.focus()}return clients.openWindow(u)}))});
