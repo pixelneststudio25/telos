@@ -1,12 +1,16 @@
 import {load,save,key,at,uid,esc,sched,count,done,streak} from './store.js';
 import {T,toGo,plural} from './strings.js';
+import {viewProgress,setRange,cellText} from './progress.js';
+import {youHtml,youChange,applyTheme,exportBackup} from './you.js';
+import {enable,sync,pushOn} from './push.js';
 const $=s=>document.querySelector(s),DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],GR=['Morning','Afternoon','Evening','Anytime'];
 let S=load(),tab='today',sel=key(new Date()),off=0,sh=null,arch=false,tt;
 const td=()=>key(new Date()),ago=k=>Math.round((at(td())-at(k))/864e5);
 const CHK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const IC={today:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',habits:'<path d="M5 7h14M5 12h14M5 17h14"/>',progress:'<path d="M5 19V11M12 19V5M19 19v-6"/>',you:'<circle cx="12" cy="9" r="4"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/>',add:'<path d="M12 5v14M5 12h14"/>'};
 const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
-const commit=()=>{if(!save(S))toast(T.saveFail);render()};
+let qt;const qs=()=>{clearTimeout(qt);qt=setTimeout(()=>sync(S),2000)};
+const commit=()=>{if(!save(S))toast(T.saveFail);render();qs()};
 function toast(m,undo){clearTimeout(tt);const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${undo?'<button data-a="undo">Undo</button>':''}`;t.classList.add('on');toast.u=undo;tt=setTimeout(()=>t.classList.remove('on'),3000)}
 const tod=h=>h.tod||'Anytime';
 const sum=h=>{const d=[...h.days].sort((a,b)=>((a-S.weekStart+7)%7)-((b-S.weekStart+7)%7));return d.length===7?'Every day':d.join()==='1,2,3,4,5'?'Weekdays':d.map(i=>DN[i]).join(', ')};
@@ -31,9 +35,10 @@ function viewHabits(){
  ${z.length?`<details ${arch?'open':''} data-a="archtoggle"><summary>Archived (${z.length})</summary><ul>${z.map(h=>`<li class="row"><div class="rt"><b>${esc(h.name)}</b><span>Keeps its history</span></div><button class="chip" data-a="restore" data-id="${h.id}" aria-label="Restore ${esc(h.name)}">Restore</button></li>`).join('')}</ul></details>`:''}`}
 const soon=n=>`<div class="empty"><h1>${n}</h1><p>This screen arrives in the next pass.</p></div>`;
 function render(){
+ applyTheme(S);
  const m=Math.max(0,...S.habits.filter(h=>!h.archived).map(h=>streak(S,h)));
  $('#hd').innerHTML=`<div class="mono" aria-label="Telos">T</div>${m?`<button class="chip" data-a="tab" data-v="progress">${plural(m,'day')}</button>`:''}`;
- $('#main').innerHTML=tab==='today'?viewToday():tab==='habits'?viewHabits():soon(tab==='progress'?T.progress:T.you);
+ $('#main').innerHTML=tab==='today'?viewToday():tab==='habits'?viewHabits():tab==='progress'?viewProgress(S):youHtml(S);
  $('#nav').innerHTML=['today','habits','add','progress','you'].map(v=>v==='add'?`<button class="add" data-a="new" aria-label="${T.add}">${svg('add')}</button>`:`<button data-a="tab" data-v="${v}"${tab===v?' aria-current="page"':''}>${svg(v)}<span>${T[v]}</span></button>`).join('');
  if(navigator.setAppBadge){const r=S.habits.filter(h=>!h.archived&&sched(h,new Date())&&!done(S,h,td())).length;(r?navigator.setAppBadge(r):navigator.clearAppBadge()).catch(()=>{})}
 }
@@ -68,4 +73,7 @@ document.addEventListener('input',e=>{if(!sh)return;const i=e.target.id;if(i==='
 document.addEventListener('toggle',e=>{if(sh&&e.target.dataset.a==='more')sh.more=e.target.open;if(e.target.dataset.a==='archtoggle')arch=e.target.open},true);
 function drawSheetKeep(){const p=$('#nm').selectionStart;drawSheet(false);const n=$('#nm');n.focus();n.setSelectionRange(p,p)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh)close()});
+Object.assign(act,{pref:d=>{S[d.k]=d.k==='weekStart'?+d.v:d.v;commit()},push:()=>enable(S,()=>save(S)).then(m=>{toast(m);render()}),export:()=>exportBackup(S,toast),rng:d=>{setRange(+d.n);render()},cell:d=>toast(cellText(S,d.k))});
+document.addEventListener('change',e=>{if(tab==='you')youChange(e,S,commit,toast)});
+if(pushOn(S))sync(S);
 render();if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
