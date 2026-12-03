@@ -9,4 +9,4 @@ export const shieldsLeft=S=>{const m=key(new Date()).slice(0,7);let u=0;for(cons
 const BADGES={...Object.fromEntries(Object.entries(MILE).map(([n,[t]])=>[n,[t,n+'-day streak']])),s:['Season Complete','Finish a seasonal habit']};
 export function rewardsHtml(S){const m=S.reward||'balanced';if(m==='quiet')return'';const L=level(S);
  return`${m==='full'?`<h2>Level</h2><div class="card"><div style="flex:1"><div class="big">Level ${L.n}</div><div class="bar"><i style="width:${L.pct}%"></i></div><div class="cap">${L.next} XP to the next level.</div></div></div>`:''}
- <h2>Badges</h2><div class="chips">${Object.entries(BADGES).map(([n,[t,req]])=>{const e=S.badges?.[n];return`<span class="badge${e?' on':''}"><b>${esc(t)}</b><small>${e?'Earned':req}</small></span>`}).join('')}</div>`}
+ <h2>Badges</h2><div class="bdg">${Object.entries(BADGES).map(([n,[t,req]])=>{const e=S.badges?.[n];return`<div class="badge${e?' on':''}"><i>${e?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</i><div><b>${esc(t)}</b><small>${e?'Earned':req}</small></div></div>`}).join('')}</div>`}
