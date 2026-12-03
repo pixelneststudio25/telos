@@ -44,7 +44,7 @@ function render(){
  applyTheme(S);Object.assign(P,S.pause||{from:'',to:''});
  document.body.classList.toggle('ob',!obDone(S));if(!obDone(S)){$('#main').innerHTML=obHtml(S);return}
  const m=Math.max(0,...S.habits.filter(h=>!h.archived).map(h=>streak(S,h)));
- $('#hd').innerHTML=`<div class="brand" aria-label="Telos">${logo(30)}<span>Telos</span></div>${m?`<button class="chip" data-a="tab" data-v="progress"><i class="gd"></i>${plural(m,'day')}</button>`:''}`;
+ $('#hd').innerHTML=`<div class="brand" role="img" aria-label="Telos">${logo(34)}</div>${m?`<button class="chip" data-a="tab" data-v="progress"><i class="gd"></i>${plural(m,'day')}</button>`:''}`;
  $('#main').innerHTML=tab==='today'?viewToday():tab==='habits'?viewHabits():tab==='progress'?viewProgress(S):youHtml(S);
  $('#nav').innerHTML=['today','habits','add','progress','you'].map(v=>v==='add'?`<button class="add" data-a="new" aria-label="${T.add}">${svg('add')}</button>`:`<button data-a="tab" data-v="${v}"${tab===v?' aria-current="page"':''}>${svg(v)}<span>${T[v]}</span></button>`).join('');
  if(navigator.setAppBadge){const r=S.habits.filter(h=>!h.archived&&sched(h,new Date())&&!done(S,h,td())).length;(r?navigator.setAppBadge(r):navigator.clearAppBadge()).catch(()=>{})}

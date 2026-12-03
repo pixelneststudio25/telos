@@ -1,4 +1,4 @@
-const C='telos-v6',A=['/','/css/app.css','/js/main.js','/js/store.js','/js/strings.js','/js/push.js','/js/progress.js','/js/you.js','/js/cloud.js','/js/ui.js','/js/rewards.js','/js/onboarding.js','/fonts/inter-latin-wght-normal.woff2','/fonts/newsreader-latin-wght-normal.woff2','/icons/favicon.svg','/manifest.webmanifest'];
+const C='telos-v7',A=['/','/css/app.css','/js/main.js','/js/store.js','/js/strings.js','/js/push.js','/js/progress.js','/js/you.js','/js/cloud.js','/js/ui.js','/js/rewards.js','/js/onboarding.js','/fonts/inter-latin-wght-normal.woff2','/fonts/newsreader-latin-wght-normal.woff2','/icons/favicon.svg','/manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('/'))))});
